@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package auth;
+
+service AuthService {
+  rpc Register (RegisterRequest) returns (AuthResponse);
+  rpc Login (LoginRequest) returns (AuthResponse);
+  rpc ValidateUser (ValidateUserRequest) returns (UserMessage);
+  rpc FindUserById (IdRequest) returns (UserMessage);
+  rpc ListUsers (ListUsersRequest) returns (PaginatedUsersResponse);
+}
+
+message RegisterRequest {
+  string firstName = 1;
+  string lastName = 2;
+  string email = 3;
+  string password = 4;
+  string role = 5;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message ValidateUserRequest {
+  string sub = 1;
+  string email = 2;
+  string role = 3;
+}
+
+message ListUsersRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message IdRequest {
+  string id = 1;
+}
+
+message UserMessage {
+  string id = 1;
+  string firstName = 2;
+  string lastName = 3;
+  string email = 4;
+  string role = 5;
+  string createdAt = 6;
+  string updatedAt = 7;
+}
+
+message AuthResponse {
+  UserMessage user = 1;
+  string accessToken = 2;
+}
+
+message PaginatedUsersResponse {
+  repeated UserMessage data = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 totalPages = 5;
+}

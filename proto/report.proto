@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package report;
+
+service ReportService {
+  rpc OutgoingReport (DateRangeReportRequest) returns (OutgoingReportResponse);
+  rpc IncomingReport (DateRangeReportRequest) returns (IncomingReportResponse);
+  rpc CarsByLocation (Empty) returns (CarsByLocationResponse);
+}
+
+message Empty {}
+
+message DateRangeReportRequest {
+  string from = 1;
+  string to = 2;
+  string parkingCode = 3;
+  int32 page = 4;
+  int32 limit = 5;
+}
+
+message CarEntryReportItem {
+  string id = 1;
+  string plateNumber = 2;
+  string parkingCode = 3;
+  string ticketNumber = 4;
+  string entryDateTime = 5;
+  string exitDateTime = 6;
+  double chargedAmount = 7;
+}
+
+message OutgoingSummary {
+  string from = 1;
+  string to = 2;
+  string parkingCode = 3;
+  int32 totalRecords = 4;
+  double totalAmountCharged = 5;
+  string currency = 6;
+}
+
+message IncomingSummary {
+  string from = 1;
+  string to = 2;
+  string parkingCode = 3;
+  int32 totalEntries = 4;
+}
+
+message OutgoingReportResponse {
+  repeated CarEntryReportItem data = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 totalPages = 5;
+  OutgoingSummary summary = 6;
+}
+
+message IncomingReportResponse {
+  repeated CarEntryReportItem data = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 totalPages = 5;
+  IncomingSummary summary = 6;
+}
+
+message LocationStats {
+  string parkingCode = 1;
+  int32 totalCarsEntered = 2;
+  int32 currentlyParked = 3;
+}
+
+message CarsByLocationResponse {
+  repeated LocationStats locations = 1;
+}

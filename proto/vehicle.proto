@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package vehicle;
+
+service VehicleService {
+  rpc RegisterEntry (CarEntryRequest) returns (EntryResponse);
+  rpc RegisterExit (CarExitRequest) returns (ExitResponse);
+  rpc GetTicket (IdRequest) returns (TicketMessage);
+  rpc GetBill (IdRequest) returns (BillMessage);
+  rpc FindById (IdRequest) returns (CarEntryMessage);
+  rpc ListActive (ListActiveRequest) returns (PaginatedCarEntryResponse);
+}
+
+message CarEntryRequest {
+  string plateNumber = 1;
+  string parkingCode = 2;
+  string entryDateTime = 3;
+}
+
+message CarExitRequest {
+  string id = 1;
+  string exitDateTime = 2;
+}
+
+message ListActiveRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string parkingCode = 3;
+}
+
+message IdRequest {
+  string id = 1;
+}
+
+message CarEntryMessage {
+  string id = 1;
+  string plateNumber = 2;
+  string parkingCode = 3;
+  string ticketNumber = 4;
+  string entryDateTime = 5;
+  string exitDateTime = 6;
+  double chargedAmount = 7;
+  string createdAt = 8;
+  string updatedAt = 9;
+}
+
+message TicketMessage {
+  string ticketNumber = 1;
+  string entryId = 2;
+  string plateNumber = 3;
+  string parkingCode = 4;
+  string parkingName = 5;
+  string location = 6;
+  string entryDateTime = 7;
+  double feePerHour = 8;
+  string message = 9;
+}
+
+message BillMessage {
+  string billId = 1;
+  string entryId = 2;
+  string ticketNumber = 3;
+  string plateNumber = 4;
+  string parkingCode = 5;
+  string parkingName = 6;
+  string location = 7;
+  string entryDateTime = 8;
+  string exitDateTime = 9;
+  int32 durationHours = 10;
+  double feePerHour = 11;
+  double totalAmount = 12;
+  string currency = 13;
+}
+
+message EntryResponse {
+  CarEntryMessage entry = 1;
+  TicketMessage ticket = 2;
+}
+
+message ExitResponse {
+  CarEntryMessage entry = 1;
+  BillMessage bill = 2;
+}
+
+message PaginatedCarEntryResponse {
+  repeated CarEntryMessage data = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 totalPages = 5;
+}

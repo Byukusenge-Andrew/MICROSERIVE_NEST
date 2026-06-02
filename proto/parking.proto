@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package parking;
+
+service ParkingService {
+  rpc Create (CreateParkingRequest) returns (ParkingMessage);
+  rpc FindAll (ListParkingRequest) returns (PaginatedParkingResponse);
+  rpc FindByCode (CodeRequest) returns (ParkingMessage);
+  rpc DecrementSpace (CodeRequest) returns (ParkingMessage);
+  rpc IncrementSpace (CodeRequest) returns (ParkingMessage);
+}
+
+message CreateParkingRequest {
+  string code = 1;
+  string parkingName = 2;
+  int32 totalSpaces = 3;
+  string location = 4;
+  double feePerHour = 5;
+}
+
+message ListParkingRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string location = 3;
+}
+
+message CodeRequest {
+  string code = 1;
+}
+
+message ParkingMessage {
+  string id = 1;
+  string code = 2;
+  string parkingName = 3;
+  int32 totalSpaces = 4;
+  int32 availableSpaces = 5;
+  string location = 6;
+  double feePerHour = 7;
+  string createdAt = 8;
+  string updatedAt = 9;
+}
+
+message PaginatedParkingResponse {
+  repeated ParkingMessage data = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+  int32 totalPages = 5;
+}

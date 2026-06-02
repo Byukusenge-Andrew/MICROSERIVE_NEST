@@ -1,0 +1,142 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: xzw-parking-db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: xzw
+      POSTGRES_PASSWORD: xzw_secret
+      POSTGRES_DB: xzw_parking
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U xzw -d xzw_parking"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - xzw-network
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: apps/auth-service/Dockerfile
+    container_name: xzw-auth-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: xzw
+      DB_PASSWORD: xzw_secret
+      DB_DATABASE: xzw_parking
+      JWT_SECRET: ${JWT_SECRET:-xzw-docker-jwt-secret-change-me}
+      JWT_EXPIRES_IN: 24h
+      AUTH_GRPC_URL: 0.0.0.0:50051
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - xzw-network
+
+  parking-service:
+    build:
+      context: .
+      dockerfile: apps/parking-service/Dockerfile
+    container_name: xzw-parking-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: xzw
+      DB_PASSWORD: xzw_secret
+      DB_DATABASE: xzw_parking
+      PARKING_GRPC_URL: 0.0.0.0:50052
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - xzw-network
+
+  vehicle-service:
+    build:
+      context: .
+      dockerfile: apps/vehicle-service/Dockerfile
+    container_name: xzw-vehicle-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: xzw
+      DB_PASSWORD: xzw_secret
+      DB_DATABASE: xzw_parking
+      VEHICLE_GRPC_URL: 0.0.0.0:50053
+      PARKING_GRPC_URL: parking-service:50052
+    depends_on:
+      postgres:
+        condition: service_healthy
+      parking-service:
+        condition: service_started
+    networks:
+      - xzw-network
+
+  report-service:
+    build:
+      context: .
+      dockerfile: apps/report-service/Dockerfile
+    container_name: xzw-report-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: xzw
+      DB_PASSWORD: xzw_secret
+      DB_DATABASE: xzw_parking
+      REPORT_GRPC_URL: 0.0.0.0:50054
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - xzw-network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
+    container_name: xzw-api-gateway
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      GATEWAY_PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:-xzw-docker-jwt-secret-change-me}
+      JWT_EXPIRES_IN: 24h
+      AUTH_GRPC_URL: auth-service:50051
+      PARKING_GRPC_URL: parking-service:50052
+      VEHICLE_GRPC_URL: vehicle-service:50053
+      REPORT_GRPC_URL: report-service:50054
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
+    depends_on:
+      auth-service:
+        condition: service_started
+      parking-service:
+        condition: service_started
+      vehicle-service:
+        condition: service_started
+      report-service:
+        condition: service_started
+    networks:
+      - xzw-network
+
+networks:
+  xzw-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
